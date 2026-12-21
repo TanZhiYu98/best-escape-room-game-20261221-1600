@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "2-flight.jpg", "query": "?shot=flight" },
+  { "name": "3-fold.jpg", "query": "?shot=fold" },
+  { "name": "4-free.jpg", "query": "?shot=free" }
+]

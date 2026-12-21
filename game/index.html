@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The Last Pin — a specimen-case escape room</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05080c; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #room { display: block; background: #0b2227; touch-action: none; }
+  #mirror, #live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="room" width="1280" height="720" role="application" aria-label="The Last Pin escape room"></canvas>
+<nav id="mirror" aria-label="Room actions"></nav>
+<p id="live" role="status" aria-live="polite"></p>
+<noscript>The Last Pin needs JavaScript. It is a single-room escape game played with mouse or keyboard.</noscript>
+<script type="module" src="src/boot.js"></script>
+</body>
+</html>
