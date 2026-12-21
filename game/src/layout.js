@@ -33,6 +33,9 @@ export const BOX = rect(304, 100, 672, 368); // lit glass panel when folded
 export const LIGHT_PATCH = 172;
 export const LIGHT_X = { diamond: 340, moon: 554, drop: 768 };
 export const LIGHT_Y = 156;
+export const LIGHT_SLOT_GAP = 18;
+export const LIGHT_SLOT_H = 70;
+export const LIGHT_COLUMN_H = LIGHT_PATCH + LIGHT_SLOT_GAP + LIGHT_SLOT_H; // a shape's patch and its answer window pick together
 
 const ROOM = ['room'];
 const ROOM_OPEN = ['room', 'open'];
@@ -53,6 +56,9 @@ export const TARGETS = [
   { id: 'pullpin', label: 'Pull pin with forceps', rect: rect(650, 520, 300, 70), modes: ['open'], ok: (c) => c.c === 'open', kind: 'object', tab: 6 },
   { id: 'hint', label: 'Request a hint', rect: rect(18, 656, 232, 48), modes: ALL, kind: 'control', tab: 80 },
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ id: `slot${i}`, label: `Inventory slot ${i + 1}`, rect: SLOT(i), modes: ALL, kind: 'control', tab: 70 + i })),
+  // The painted "Take" tags only exist once the item is inspected; clicking one takes the item.
+  { id: 'takeBrush', label: 'Take the brush', rect: rect(82, 536, 100, 34), modes: ROOM, ok: (c) => c.A === 'untouched', okUi: (u) => u.inspected === 'brush', kind: 'control', tab: null },
+  { id: 'takeKey', label: 'Take the key', rect: rect(1098, 536, 100, 34), modes: ROOM, ok: (c) => c.B === 'untouched', okUi: (u) => u.inspected === 'key', kind: 'control', tab: null },
   { id: 'brush', label: 'Brush on the sill', rect: rect(30, 566, 204, 38), modes: ROOM, ok: (c) => c.A === 'untouched', kind: 'object', tab: 10 },
   { id: 'key', label: 'Key on the sill', rect: rect(1046, 566, 204, 38), modes: ROOM, ok: (c) => c.B === 'untouched', kind: 'object', tab: 11 },
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `kp${n}`, label: `Keypad ${n}`, rect: KEY_RECT(n), modes: SIDES, kind: 'control', tab: null })),
@@ -67,9 +73,9 @@ export const TARGETS = [
   { id: 'legend', label: 'Box legend', rect: rect(1042, 408, 216, 62), modes: SIDES, kind: 'object', tab: 42 },
   { id: 'spindle', label: 'Square spindle', rect: rect(1046, 474, 200, 80), modes: SIDES, kind: 'object', tab: 43 },
   { id: 'box', label: 'Flight box', rect: rect(1034, 90, 232, 466), modes: SIDES, kind: 'object', tab: 44 },
-  { id: 'shapeDiamond', label: 'Diamond on the glass', rect: rect(LIGHT_X.diamond, LIGHT_Y, LIGHT_PATCH, LIGHT_PATCH), modes: ['fold'], kind: 'control', tab: 50 },
-  { id: 'shapeMoon', label: 'Moon on the glass', rect: rect(LIGHT_X.moon, LIGHT_Y, LIGHT_PATCH, LIGHT_PATCH), modes: ['fold'], kind: 'control', tab: 51 },
-  { id: 'shapeDrop', label: 'Drop on the glass', rect: rect(LIGHT_X.drop, LIGHT_Y, LIGHT_PATCH, LIGHT_PATCH), modes: ['fold'], kind: 'control', tab: 52 },
+  { id: 'shapeDiamond', label: 'Diamond on the glass', rect: rect(LIGHT_X.diamond, LIGHT_Y, LIGHT_PATCH, LIGHT_COLUMN_H), modes: ['fold'], kind: 'control', tab: 50 },
+  { id: 'shapeMoon', label: 'Moon on the glass', rect: rect(LIGHT_X.moon, LIGHT_Y, LIGHT_PATCH, LIGHT_COLUMN_H), modes: ['fold'], kind: 'control', tab: 51 },
+  { id: 'shapeDrop', label: 'Drop on the glass', rect: rect(LIGHT_X.drop, LIGHT_Y, LIGHT_PATCH, LIGHT_COLUMN_H), modes: ['fold'], kind: 'control', tab: 52 },
   { id: 'template', label: 'Backlit template', rect: BOX, modes: ['fold'], kind: 'object', tab: 53 },
   { id: 'hinge', label: 'Fold hinge', rect: rect(886, 476, 94, 38), modes: ['room', 'fold'], kind: 'control', tab: 35 },
   { id: 'etch', label: 'Socket etching', rect: rect(296, 476, 70, 38), modes: ['room', 'fold'], kind: 'object', tab: 36 },
@@ -79,7 +85,7 @@ export const TARGETS = [
   { id: 'socketR', label: 'Right socket', rect: rect(850, 518, 130, 78), modes: ROOM, kind: 'object', tab: 32 },
   { id: 'wingL', label: 'Left wing', rect: rect(298, 92, 150, 390), modes: ROOM_OPEN, kind: 'object', tab: 22 },
   { id: 'wingR', label: 'Right wing', rect: rect(832, 92, 150, 390), modes: ROOM_OPEN, kind: 'object', tab: 23 },
-  { id: 'pin', label: 'Pin in the moth', rect: rect(610, 282, 62, 196), modes: ROOM_OPEN, kind: 'object', tab: 24 },
+  { id: 'pin', label: 'Pin in the moth', rect: rect(606, 236, 76, 242), modes: ROOM_OPEN, kind: 'object', tab: 24 },
   { id: 'moth', label: 'Moth', rect: rect(448, 100, 384, 380), modes: ROOM_OPEN, kind: 'object', tab: 25 },
 ];
 

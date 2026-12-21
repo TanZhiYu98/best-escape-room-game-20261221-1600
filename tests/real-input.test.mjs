@@ -168,6 +168,7 @@ test('mouse only: inspect, take, select, wrong target, cancel, reselect, use, un
     t = await b.click('kp3');
     assert.deepEqual(t.entries.drawerDigits, [2, 3]);
     assert.equal(t.feedback.message, 'Two counts matched.');
+    assert.equal(t.entries.nextWindow, 'moon', 'the cover pairs the Moon window with the Moon patch');
     await b.parkMouse();
     await b.advance(1500);
     const playShot = await b.shot();
@@ -229,6 +230,7 @@ test('keyboard only: Tab, Shift+Tab, Enter, number keys, arrows, Backspace, Esca
     t = await b.press(' ');
     assert.equal(t.inventory[1].status, 'held', 'Space activates too');
     await b.tabTo('slot0');
+    assert.equal((await b.text()).focusRing, 'slot0', 'inventory focus is outlined');
     t = await b.press('Enter');
     assert.equal(t.selected, 'brush');
     t = await b.press('Escape');
@@ -268,6 +270,13 @@ test('keyboard only: Tab, Shift+Tab, Enter, number keys, arrows, Backspace, Esca
       t = await b.press('Enter');
     }
     await b.tabTo('hinge');
+    assert.equal((await b.text()).focusRing, 'hinge', 'hinge focus is outlined');
+    const ringed = await b.shot();
+    await b.eval('document.activeElement.blur()');
+    await b.advance(60);
+    assert.equal((await b.text()).focusRing, null);
+    assert.notEqual(await b.shot(), ringed, 'the focus outline is painted');
+    await b.tabTo('hinge');
     t = await b.press('Enter');
     assert.equal(t.flags.folded, true);
     for (const [shape, digit] of [['shapeDiamond', '9'], ['shapeMoon', '4'], ['shapeDrop', '3']]) {
@@ -277,8 +286,11 @@ test('keyboard only: Tab, Shift+Tab, Enter, number keys, arrows, Backspace, Esca
     }
     assert.equal(t.entries.pairs.length, 3);
     await b.tabTo('bolt');
+    assert.equal((await b.text()).focusRing, 'bolt', 'bolt focus is outlined');
     t = await b.press('Enter');
     assert.equal(t.flags.bolt, 'open');
+    await b.tabTo('undo');
+    assert.equal((await b.text()).focusRing, 'undo', 'utility button focus is outlined');
     await b.tabTo('leave');
     t = await b.press('Enter');
     assert.equal(t.flags.ending, 'alone');

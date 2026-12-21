@@ -122,9 +122,13 @@ function buildMirror() {
     });
     b.addEventListener('focus', () => {
       view.kbFocus = b.matches(':focus-visible');
+      view.focusId = t.id;
       if (TARGET_BY_ID[t.id].kind !== 'control' || t.id.startsWith('shape') || t.id === 'stamp') dispatch({ t: 'focus', id: t.id });
     });
-    b.addEventListener('blur', () => { view.kbFocus = false; });
+    b.addEventListener('blur', () => {
+      view.kbFocus = false;
+      if (view.focusId === t.id) view.focusId = null;
+    });
     b.addEventListener('keydown', (e) => {
       if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); // ignore key repeat on activation
     });

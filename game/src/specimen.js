@@ -1,7 +1,7 @@
 // specimen.js: paints the pinned moth, its wing patches (the clue grids) and the lit glass overlay.
 import { BOX, COLOR, EYE, FONT, LIGHT_PATCH, LIGHT_X, LIGHT_Y, PATCH, PATCH_X, PATCH_Y } from './layout.js';
 import { glow, hatch, roundRect, shapePath, text } from './glyphs.js';
-import { FLIGHT_ORDER, GOLD, SHAPES, SHAPE_LABEL, SILVER, mirrorPos } from './locks.js';
+import { FLIGHT_ORDER, GOLD, SHAPES, SHAPE_LABEL, SILVER, mirrorPos, nextWindowShape } from './locks.js';
 
 const RING_LEVEL = [0.17, 0.3, 0.44]; // ring radius in cell units, smallest first
 const WING = [[636, 160], [560, 114], [462, 98], [366, 106], [312, 142], [300, 230], [304, 330], [312, 416], [348, 462], [424, 482], [520, 478], [592, 450], [636, 396]];
@@ -58,8 +58,7 @@ export function drawPatch(ctx, x, y, size, shape, o = {}) {
   ctx.restore();
   for (let p = 1; p <= 9; p++) {
     const c = at(p);
-    if (o.digits) text(ctx, String(p), c.x, c.y, FONT.sans(Math.round(cell * 0.4)), 'rgba(255,240,207,0.55)', 'center', 'middle');
-    else {
+    if (!o.digits) {
       ctx.fillStyle = 'rgba(255,240,207,0.22)';
       ctx.beginPath();
       ctx.arc(c.x, c.y, cell * 0.07, 0, Math.PI * 2);
@@ -98,6 +97,21 @@ export function drawPatch(ctx, x, y, size, shape, o = {}) {
     ctx.lineWidth = lw;
     ctx.stroke();
   });
+  if (o.digits) {
+    // keypad numbers sit in cell corners, drawn over the marks with an ink halo so a gold spot never hides one
+    ctx.font = FONT.sans(Math.round(cell * 0.42));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    for (let p = 1; p <= 9; p++) {
+      const c = at(p);
+      ctx.strokeStyle = COLOR.ink;
+      ctx.strokeText(String(p), c.x - cell / 2 + 3, c.y - cell / 2 + 1);
+      ctx.fillStyle = COLOR.bone;
+      ctx.fillText(String(p), c.x - cell / 2 + 3, c.y - cell / 2 + 1);
+    }
+  }
   roundRect(ctx, x, y, size, size, 8);
   ctx.strokeStyle = o.border ?? COLOR.bone;
   ctx.lineWidth = o.borderWidth ?? 3;
@@ -321,6 +335,27 @@ function paintPatchDust(ctx, amount) {
   ctx.restore();
 }
 
+/** Pairs the drawer window awaiting a press with its left-wing patch: a thick gold frame, the other patches subdued. */
+function paintNextPairing(ctx, current) {
+  if (!current) return;
+  for (const shape of SHAPES) {
+    const y = PATCH_Y[shape];
+    if (shape === current) {
+      roundRect(ctx, PATCH_X.L - 5, y - 17, PATCH + 10, PATCH + 22, 11); // takes in the name pill above the patch
+      ctx.strokeStyle = COLOR.ink;
+      ctx.lineWidth = 15;
+      ctx.stroke();
+      ctx.strokeStyle = COLOR.gold;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+    } else {
+      roundRect(ctx, PATCH_X.L, y + 12, PATCH, PATCH - 12, 8); // leaves the name pill readable
+      ctx.fillStyle = 'rgba(20,24,43,0.45)';
+      ctx.fill();
+    }
+  }
+}
+
 export function paintMoth(ctx, view, state) {
   const { tw, clock } = view;
   paintWing(ctx, false);
@@ -331,6 +366,7 @@ export function paintMoth(ctx, view, state) {
     drawPatch(ctx, PATCH_X.R, PATCH_Y[shape], PATCH, shape, { rings: SILVER[shape], border: COLOR.silverDark });
   }
   paintPatchDust(ctx, tw.dust);
+  if (tw.dust < 0.5) paintNextPairing(ctx, nextWindowShape(state.core, state.ui));
   paintEye(ctx, EYE.lx, EYE.y, COLOR.gold);
   paintEye(ctx, EYE.rx, EYE.y, COLOR.silver);
   paintBody(ctx);

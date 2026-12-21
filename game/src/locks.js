@@ -38,6 +38,9 @@ export const KEYPAD_CODE = WINDOW_ORDER.map((s) => GOLD[s].length); // drawer: s
 export const BEARING_CODE = FLIGHT_ORDER.map((s) => bearingOf(SILVER[s])); // box: dial indexes in strip order
 export const BOLT_CODE = FLIGHT_ORDER.map((s) => ({ shape: s, digit: overlapOf(s)[0] })); // door: pairs in flight order
 
+/** The shape whose window and wing patch the next drawer press answers, while the drawer is awaiting digits. */
+export const nextWindowShape = (core, ui) => (core.A === 'applied' ? WINDOW_ORDER[ui.aKeys.length] ?? null : null);
+
 /** Drawer: does digit d continue the accepted prefix? */
 export const checkDigit = (prefix, d) => prefix.length < KEYPAD_CODE.length && KEYPAD_CODE[prefix.length] === d;
 

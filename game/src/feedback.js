@@ -183,6 +183,6 @@ export function paintFeedback(ctx, view, state) {
   paintCarried(ctx, view, state);
   const { hover } = view;
   if (hover && targetActive(TARGET_BY_ID[hover], state)) paintOutline(ctx, hover, 'rgba(255,188,84,0.85)', 3);
-  const focus = state.ui.focus;
+  const focus = view.focusId;
   if (view.kbFocus && focus && TARGET_BY_ID[focus] && targetActive(TARGET_BY_ID[focus], state)) paintOutline(ctx, focus, COLOR.bone, 4);
 }

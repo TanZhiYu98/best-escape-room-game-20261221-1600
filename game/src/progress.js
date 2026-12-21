@@ -132,7 +132,8 @@ const handlers = {
       ui.pairs.push({ shape: ui.shape, digit: n });
       r.msg = `${SHAPE_LABEL[ui.shape]} ${n} stamped. ${ui.pairs.length} of 3.`;
       ui.shape = null;
-      Object.assign(r, { kind: 'ok', progress: true, sound: 'tick', fx: { type: 'press', id: `kp${n}` } });
+      // A provisional stamp is not progress: the bolt judges only a full submission, so failed attempts keep counting.
+      Object.assign(r, { kind: 'ok', sound: 'tick', fx: { type: 'press', id: `kp${n}` } });
     } else if (core.A === 'open') {
       refuse(r, 'The keypad is wired to the door now. The glass has to be folded first.', { inert: true, sound: 'soft' });
     } else {

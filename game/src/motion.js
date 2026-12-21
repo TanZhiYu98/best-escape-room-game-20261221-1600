@@ -11,6 +11,7 @@ export function createView() {
     fx: [],
     hover: null,
     kbFocus: false,
+    focusId: null, // the button that actually holds keyboard focus, whatever its target kind
     reduced: false,
     muted: false,
   };

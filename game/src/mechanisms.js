@@ -1,7 +1,7 @@
 // mechanisms.js: paints the hardware: gold drawer and keypad, silver flight box and dial, door sockets, shutters, bolt.
 import { COLOR, DIAL, FONT, KEY_RECT, LATCH_RECT, STRIP_RECT, WINDOW_RECT, dialPoint } from './layout.js';
 import { drawItem, drawTick, glow, roundRect, shapePath, text } from './glyphs.js';
-import { BEARINGS, BEARING_CODE, FLIGHT_ORDER, KEYPAD_CODE, WINDOW_ORDER } from './locks.js';
+import { BEARINGS, BEARING_CODE, FLIGHT_ORDER, KEYPAD_CODE, WINDOW_ORDER, nextWindowShape } from './locks.js';
 import { fxLeft } from './motion.js';
 
 function plate(ctx, x, y, w, h, top, bottom, r = 12) {
@@ -44,10 +44,19 @@ function paintDrawer(ctx, view, state) {
   }
   text(ctx, 'COUNT', 96, 134, FONT.sans(26), COLOR.bone);
   // silhouettes above the digit windows
+  const next = nextWindowShape(core, ui); // the window the next press answers, paired with its wing patch
   WINDOW_ORDER.forEach((shape, i) => {
     const w = WINDOW_RECT(i);
+    if (shape === next) {
+      roundRect(ctx, w.x - 4, 158, w.w + 8, 62, 10);
+      ctx.fillStyle = COLOR.ink;
+      ctx.fill();
+      ctx.strokeStyle = COLOR.bone;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
     shapePath(ctx, shape, w.x + w.w / 2, 190, 50);
-    ctx.fillStyle = COLOR.ink;
+    ctx.fillStyle = shape === next ? COLOR.gold : COLOR.ink;
     ctx.fill();
     ctx.strokeStyle = COLOR.bone;
     ctx.lineWidth = 2;
@@ -59,8 +68,16 @@ function paintDrawer(ctx, view, state) {
     roundRect(ctx, w.x, w.y, w.w, w.h, 8);
     ctx.fillStyle = COLOR.ink;
     ctx.fill();
-    ctx.strokeStyle = shown[i] !== undefined ? COLOR.silver : COLOR.bone;
-    ctx.lineWidth = 3;
+    if (shape === next) {
+      ctx.strokeStyle = COLOR.ink;
+      ctx.lineWidth = 13;
+      ctx.stroke();
+      ctx.strokeStyle = COLOR.gold;
+      ctx.lineWidth = 7;
+    } else {
+      ctx.strokeStyle = shown[i] !== undefined ? COLOR.silver : 'rgba(255,240,207,0.4)';
+      ctx.lineWidth = 3;
+    }
     ctx.stroke();
     if (shown[i] !== undefined) {
       text(ctx, String(shown[i]), w.x + 24, w.y + 38, FONT.sans(48), COLOR.bone, 'center', 'middle');

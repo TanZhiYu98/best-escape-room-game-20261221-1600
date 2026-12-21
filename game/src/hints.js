@@ -93,6 +93,11 @@ export function hintLine(step, tier, core, ui) {
   }
   if (step === 'B.solve') return `Stamp ${BEARINGS[BEARING_CODE[0]]} for ${SHAPE_LABEL[FLIGHT_ORDER[0]]}.`;
   if (step === 'submit' && ui.pairs.length > 0) {
+    const bad = ui.pairs.findIndex((p, i) => !BOLT_CODE[i] || p.shape !== BOLT_CODE[i].shape || p.digit !== BOLT_CODE[i].digit);
+    if (bad >= 0) {
+      const want = BOLT_CODE[bad];
+      return `Stamp ${bad + 1} will not open it. Undo ${ui.pairs.length - bad} (Backspace), then ${SHAPE_LABEL[want.shape]} ${want.digit}.`;
+    }
     const next = BOLT_CODE[ui.pairs.length];
     return next ? `Next in flight order: ${SHAPE_LABEL[next.shape]}, then ${next.digit}.` : 'Three pairs are stamped. Pull the bolt.';
   }

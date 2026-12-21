@@ -20,7 +20,7 @@ export function toLogical(clientX, clientY, bounds) {
 export function targetActive(t, state) {
   const { core, ui } = state;
   if (t.id === 'hint') return hintReady(core, ui);
-  return t.modes.includes(viewMode(core)) && (!t.ok || t.ok(core));
+  return t.modes.includes(viewMode(core)) && (!t.ok || t.ok(core)) && (!t.okUi || t.okUi(ui));
 }
 
 export const activeTargets = (state) => TARGETS.filter((t) => targetActive(t, state));
@@ -39,6 +39,8 @@ function controlAction(id, state, view) {
   const slot = /^slot(\d)$/.exec(id);
   if (slot) return [{ t: 'select', item: ITEM_ORDER[Number(slot[1])] }];
   switch (id) {
+    case 'takeBrush': return [{ t: 'take', item: 'brush' }];
+    case 'takeKey': return [{ t: 'take', item: 'key' }];
     case 'stamp': return [{ t: 'stamp' }];
     case 'hinge': return [{ t: 'fold' }];
     case 'bolt': return [{ t: 'pull' }];
